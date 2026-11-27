@@ -40,6 +40,9 @@ for($attempt=0;$attempt -lt 30;$attempt++){
  Start-Sleep -Seconds 1
 }
 if(!$ready){throw 'PostgreSQL chưa sẵn sàng sau 30 giây.'}
+$migration = Join-Path $backend 'docs/migrations/006_vet_shifts.sql'
+Get-Content -LiteralPath $migration -Raw -Encoding UTF8 | & $docker exec -i $container psql -v ON_ERROR_STOP=1 -U postgres -d vetclinic
+if($LASTEXITCODE -ne 0){throw 'Không cập nhật được bảng lịch trực bác sĩ.'}
 $info=(& $docker inspect $container|ConvertFrom-Json)[0]
 $passwordEntry=$info.Config.Env|Where-Object {$_ -like 'POSTGRES_PASSWORD=*'}|Select-Object -First 1
 if(!$passwordEntry){throw 'Không xác định được mật khẩu PostgreSQL từ cấu hình container.'}

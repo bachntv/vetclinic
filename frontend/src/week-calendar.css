@@ -1,0 +1,34 @@
+.week-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin:0 0 .8rem}
+.week-controls{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.week-controls button{min-width:2rem}
+.week-scroll{overflow:auto;max-height:70vh;border:1px solid #cfdcd8;border-radius:12px;background:#fff;margin-bottom:1rem}
+.week-scroll:focus-visible,.week-day-button:focus-visible,.week-card:focus-visible{outline:2px solid #146a5b;outline-offset:-2px}
+.week-calendar{width:100%;min-width:790px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.83rem}
+.week-calendar .week-hour-col{width:3.4rem}
+.week-calendar th,.week-calendar td{border:0;border-right:1px solid #e0e9e6;border-bottom:1px solid #e0e9e6;padding:.25rem;text-align:left}
+.week-calendar th:last-child,.week-calendar td:last-child{border-right:0}
+.week-calendar tbody tr:last-child>*{border-bottom:0}
+.week-calendar thead th{position:sticky;top:0;z-index:2;text-align:center;background:#f3f8f6;color:#194a40;padding:.42rem .22rem;text-transform:none;letter-spacing:normal}
+.week-calendar tbody td{height:2.65rem;vertical-align:top}
+.week-calendar .week-hour{position:sticky;left:0;z-index:1;color:#46635c;background:#f3f8f6;text-align:center;vertical-align:top;padding-top:.55rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.week-calendar thead .week-hour{z-index:3;vertical-align:middle}
+.week-calendar .week-today{background:#eaf6f2}
+.week-calendar .week-closed{background:repeating-linear-gradient(135deg,#f3f5f4,#f3f5f4 4px,#fafbfa 4px,#fafbfa 9px)}
+.week-closed-label{display:block;font-weight:600;color:#6a5043}
+.week-day-button,.week-day-label{width:100%;display:grid;gap:.1rem;justify-items:center;font:inherit;color:inherit;background:transparent;border:0;padding:.12rem}
+.week-day-label strong,.week-day-button strong{font-size:.93rem;color:#174b40}
+.week-day-button:hover{background:#dceee7}
+.week-event+.week-event{margin-top:.22rem}
+.week-card{display:grid;text-align:left;width:100%;min-width:0;gap:.12rem;padding:.3rem .35rem;border:0;border-left:3px solid #438777;border-radius:6px;background:#e6f4ee;color:#174b40;text-decoration:none;line-height:1.18;font-size:.79rem;overflow-wrap:anywhere}
+.week-card strong{font-weight:750}
+.week-card small{font-size:.72rem;color:inherit}
+.week-card:is(a,button):hover{background:#d3eae0;color:#133f35;text-decoration:none}
+.week-card[data-kind="override"],.week-card[data-kind="CHECKED_IN"]{border-left-color:#936b26;background:#fff3d9;color:#644510}
+.week-card[data-kind="SCHEDULED"]{border-left-color:#42729c;background:#e9f2fb;color:#224f75}
+.week-card[data-kind="IN_EXAM"]{border-left-color:#7f5aa9;background:#f2eafb;color:#55327c}
+.week-card[data-kind="CANCELLED"]{border-left-color:#a06460;background:#f6eceb;color:#733d39}
+.week-card[data-kind="COMPLETED"]{border-left-color:#4a8570;background:#e6f4ee;color:#174b40}
+.week-card-actions{display:flex;gap:.4rem;flex-wrap:wrap}
+.week-card-actions button{font-size:.72rem;padding:.08rem .22rem;min-height:0;text-align:left}
+.week-card a{color:inherit}
+@media(max-width:850px){.week-scroll{max-height:64vh}}

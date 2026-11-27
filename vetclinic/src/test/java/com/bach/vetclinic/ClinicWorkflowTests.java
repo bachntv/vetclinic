@@ -27,6 +27,7 @@ class ClinicWorkflowTests {
     @Autowired PetService pets;
     @Autowired VetService vets;
     @Autowired VisitService visits;
+    @Autowired VetShiftService shifts;
     @Autowired MedicineService medicines;
     @Autowired PetWeightService weights;
     @Autowired MedicineRepository medicineRepository;
@@ -53,12 +54,17 @@ class ClinicWorkflowTests {
         var v=vets.create("Dr Test",null,null,null);
         return new long[]{o.getId(),p.getId(),v.getId()};
     }
+    LocalDateTime onDuty(long vetId, int daysAhead) {
+        var at = LocalDateTime.now().plusDays(daysAhead).toLocalDate().atTime(9, 0);
+        shifts.create(vetId, at.toLocalDate(), java.time.LocalTime.of(8, 0), java.time.LocalTime.NOON);
+        return at;
+    }
     void change(long id,String state)throws Exception{mvc.perform(put("/api/appointments/"+id+"/status").header("Authorization","Bearer "+reception).contentType("application/json").content(json.writeValueAsString(Map.of("status",state)))).andExpect(status().isOk());}
     @Test void receptionToExamPrescriptionAndPayment()throws Exception{
         long owner=postId("/api/owners",reception,Map.of("firstName","An","lastName","Nguyen"));
         long pet=postId("/api/pets",reception,Map.of("ownerId",owner,"name","Milo","species","Cat"));
         long doctor=postId("/api/vets",admin,Map.of("name","Dr One"));
-        long visit=postId("/api/appointments",reception,Map.of("petId",pet,"vetId",doctor,"scheduledAt",LocalDateTime.now().plusDays(1).toString()));
+        long visit=postId("/api/appointments",reception,Map.of("petId",pet,"vetId",doctor,"scheduledAt",onDuty(doctor, 1).toString()));
         change(visit,"CHECKED_IN");change(visit,"IN_EXAM");
         mvc.perform(put("/api/visits/"+visit).header("Authorization","Bearer "+reception).contentType("application/json").content("{\"diagnosis\":\"test\"}")).andExpect(status().isForbidden());
         mvc.perform(put("/api/visits/"+visit).header("Authorization","Bearer "+vet).contentType("application/json").content("{\"diagnosis\":\"Routine check\",\"treatmentNotes\":\"Observation\"}")).andExpect(status().isOk());
@@ -82,7 +88,7 @@ class ClinicWorkflowTests {
         mvc.perform(get("/api/dashboard/summary").header("Authorization","Bearer "+admin)).andExpect(status().isOk()).andExpect(jsonPath("$.paidRevenue").value(110000));
     }
     @Test void roleBoundariesAndBookingCollision()throws Exception{
-        var ids=fixture();var at=LocalDateTime.now().plusDays(2);
+        var ids=fixture();var at=onDuty(ids[2], 2);
         visits.create(ids[1],ids[2],at,null);
         mvc.perform(post("/api/appointments").header("Authorization","Bearer "+reception).contentType("application/json").content(json.writeValueAsString(Map.of("petId",ids[1],"vetId",ids[2],"scheduledAt",at.plusMinutes(10).toString())))).andExpect(status().isConflict());
         mvc.perform(post("/api/owners").header("Authorization","Bearer "+vet).contentType("application/json").content("{\"firstName\":\"A\",\"lastName\":\"B\"}")).andExpect(status().isCreated());
@@ -124,7 +130,7 @@ class ClinicWorkflowTests {
     }
     @Test void clinicalWarningsReferenceRecordedAllergies()throws Exception{
         var ids=fixture();pets.update(ids[1],ids[0],"Milo","Cat",null,null,null,null,null,"Penicillin",null);
-        var visit=visits.create(ids[1],ids[2],LocalDateTime.now().plusDays(1),null);
+        var visit=visits.create(ids[1],ids[2],onDuty(ids[2], 1),null);
         visits.changeStatus(visit.getId(),VisitStatus.CHECKED_IN);visits.changeStatus(visit.getId(),VisitStatus.IN_EXAM);
         mvc.perform(put("/api/visits/"+visit.getId()).header("Authorization","Bearer "+vet).contentType("application/json").content("{\"treatmentNotes\":\"Review penicillin exposure\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.warnings.length()").value(1));
     }
@@ -132,10 +138,10 @@ class ClinicWorkflowTests {
         long owner=postId("/api/owners",vet,Map.of("firstName","Doctor","lastName","Client"));
         long pet=postId("/api/pets",vet,Map.of("ownerId",owner,"name","Report pet","species","Dog"));
         var doctor=vets.create("Approved doctor",null,null,null);
-        long visit=postId("/api/appointments",vet,Map.of("petId",pet,"vetId",doctor.getId(),"scheduledAt",LocalDateTime.now().plusDays(4).toString()));
+        long visit=postId("/api/appointments",vet,Map.of("petId",pet,"vetId",doctor.getId(),"scheduledAt",onDuty(doctor.getId(), 4).toString()));
         mvc.perform(put("/api/owners/"+owner).header("Authorization","Bearer "+vet).contentType("application/json").content("{\"firstName\":\"Updated\",\"lastName\":\"Client\"}")).andExpect(status().isOk());
         mvc.perform(put("/api/pets/"+pet).header("Authorization","Bearer "+vet).contentType("application/json").content(json.writeValueAsString(Map.of("ownerId",owner,"name","Updated pet","species","Dog")))).andExpect(status().isOk());
-        mvc.perform(put("/api/appointments/"+visit).header("Authorization","Bearer "+vet).contentType("application/json").content(json.writeValueAsString(Map.of("petId",pet,"vetId",doctor.getId(),"scheduledAt",LocalDateTime.now().plusDays(5).toString())))).andExpect(status().isOk());
+        mvc.perform(put("/api/appointments/"+visit).header("Authorization","Bearer "+vet).contentType("application/json").content(json.writeValueAsString(Map.of("petId",pet,"vetId",doctor.getId(),"scheduledAt",onDuty(doctor.getId(), 5).toString())))).andExpect(status().isOk());
         mvc.perform(delete("/api/appointments/"+visit).header("Authorization","Bearer "+vet)).andExpect(status().isNoContent());
         mvc.perform(delete("/api/pets/"+pet).header("Authorization","Bearer "+vet)).andExpect(status().isNoContent());
         mvc.perform(delete("/api/owners/"+owner).header("Authorization","Bearer "+vet)).andExpect(status().isNoContent());

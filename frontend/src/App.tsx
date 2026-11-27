@@ -1,3 +1,4 @@
+import VetShifts from './VetShifts';
 import Audit from './Audit';
 import PatientIdentity from './PatientIdentity';
 import NavIcon from './NavIcon';
@@ -86,7 +87,7 @@ function EditPage({ kind }:{kind:Kind}) {
 }
 export default function App() {
   const pages: {page:PageKey;element:ReactNode}[] = [
-    {page:'dashboard',element:<Dashboard/>}, {page:'appointments',element:<Appointments/>},
+    {page:'dashboard',element:<Dashboard/>}, {page:'appointments',element:<Appointments/>}, {page:'vet-shifts',element:<VetShifts/>},
     {page:'vets',element:<Resources key="vets" kind="vets"/>},
     {page:'vaccine-types',element:<Resources key="vaccine-types" kind="vaccine-types"/>},
     {page:'medicines',element:<Resources key="medicines" kind="medicines"/>},

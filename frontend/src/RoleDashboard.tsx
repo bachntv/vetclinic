@@ -1,3 +1,4 @@
+import {TodayVetShifts} from './VetShifts';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useRequiredAuth } from './auth';
@@ -77,6 +78,7 @@ function AdminDashboard() {
       <Link className="button primary" to="/appointments">Mở lịch khám</Link>
       <button onClick={() => {summary.reload(); pets.reload();}}>Làm mới</button>
     </Heading>
+    <TodayVetShifts/>
     <LoadState resource={summary}>{d && <>
       <div className="stats dashboard-stats">
         <Metric label="Lịch hôm nay" value={d.todaySchedule.length}/>
@@ -142,6 +144,7 @@ function StaffDashboard() {
       <Link className="button primary" to="/appointments">{doctor ? 'Mở lịch khám' : 'Đặt lịch / tiếp nhận'}</Link>
       <button onClick={() => {visits.reload(); invoices.reload(); pets.reload();}}>Làm mới</button>
     </Heading>
+    <TodayVetShifts/>
     <LoadState resource={visits}><LoadState resource={invoices}>
       <div className="stats dashboard-stats">
         <Metric label="Lịch hôm nay" value={today.length}/>

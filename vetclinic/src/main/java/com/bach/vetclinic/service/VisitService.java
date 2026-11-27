@@ -6,6 +6,7 @@ import com.bach.vetclinic.entity.Visit;
 import com.bach.vetclinic.entity.VisitStatus;
 import com.bach.vetclinic.repository.PetRepository;
 import com.bach.vetclinic.repository.VisitRepository;
+
 import com.bach.vetclinic.web.ConflictException;
 import com.bach.vetclinic.web.NotFoundException;
 import org.springframework.stereotype.Service;
@@ -21,13 +22,15 @@ public class VisitService {
     private final AuditService audit;
     private final PetRepository petRepository;
     private final VetService vetService;
+    private final VetScheduleService schedule;
     private final com.bach.vetclinic.repository.VetRepository vets;
 
-    public VisitService(VisitRepository visitRepository, PetRepository petRepository, VetService vetService, com.bach.vetclinic.repository.VetRepository vets, AuditService audit) {
+    public VisitService(VisitRepository visitRepository, PetRepository petRepository, VetService vetService, com.bach.vetclinic.repository.VetRepository vets, AuditService audit, VetScheduleService schedule) {
         this.visitRepository = visitRepository; this.audit=audit;
         this.petRepository = petRepository;
         this.vetService = vetService;
         this.vets = vets;
+        this.schedule = schedule;
     }
 
     @Transactional(readOnly = true)
@@ -128,7 +131,11 @@ public class VisitService {
     }
     private void ensureSlot(Long vetId, LocalDateTime at, Long excluded,boolean walkIn) {
         if (at.isBefore(walkIn?java.time.LocalDate.now().atStartOfDay():LocalDateTime.now())) throw new ConflictException("Thời gian khám không hợp lệ hoặc đã qua");
+        if (!walkIn) schedule.lockSchedule();
         vets.lockById(vetId).orElseThrow(() -> new NotFoundException("Không tìm thấy bác sĩ"));
+        if (!walkIn && !schedule.covers(vetId, at)) {
+            throw new ConflictException("Giờ hẹn nằm ngoài ca trực của bác sĩ. Hãy chọn giờ hoặc bác sĩ khác.");
+        }
         if (visitRepository.existsByVetIdAndIdNotAndStatusNotAndScheduledAtGreaterThanAndScheduledAtLessThan(
                 vetId, excluded, VisitStatus.CANCELLED, at.minusMinutes(15), at.plusMinutes(15)))
             throw new ConflictException("Bác sĩ đã có lịch trong khoảng 15 phút này");

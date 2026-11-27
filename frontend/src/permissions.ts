@@ -1,13 +1,13 @@
 import type { Role, VisitStatus } from './types';
 
-export type PageKey = 'services' | 'dashboard' | 'appointments' | 'owners' | 'pets' | 'vets' | 'vaccinations' | 'vaccine-types' | 'medicines' | 'invoices' | 'search' | 'notifications' | 'knowledge' | 'assistant' | 'support' | 'users' | 'audit';
+export type PageKey = 'vet-shifts' | 'services' | 'dashboard' | 'appointments' | 'owners' | 'pets' | 'vets' | 'vaccinations' | 'vaccine-types' | 'medicines' | 'invoices' | 'search' | 'notifications' | 'knowledge' | 'assistant' | 'support' | 'users' | 'audit';
 export type Permission = 'patients.write' | 'owners.archive' | 'pets.archive' | 'appointments.manage' | 'clinical.write' | 'catalog.manage' | 'invoices.manage' | 'support.manage';
 const all: Role[] = ['ADMIN', 'VET', 'RECEPTIONIST'];
 const clinical: Role[] = ['ADMIN', 'VET'];
 const reception: Role[] = ['ADMIN', 'RECEPTIONIST'];
 
 export const pageRoles: Record<PageKey, readonly Role[]> = {
-  services: all, dashboard: all, appointments: all, owners: all, pets: all,
+  'vet-shifts': all, services: all, dashboard: all, appointments: all, owners: all, pets: all,
   vets: ['ADMIN'], vaccinations: clinical, 'vaccine-types': clinical, medicines: clinical,
   invoices: reception, search: all, notifications: all, knowledge: clinical,
   assistant: clinical, support: all, users: ['ADMIN'], audit: ['ADMIN'],
@@ -36,7 +36,7 @@ export const roleProfiles: Record<Role, {label: string; title: string; descripti
     label: 'Quản trị viên', title: 'Không gian quản trị',
     description: 'Điều hành phòng khám, quản lý nhân sự, danh mục, tài chính và kiểm tra hoạt động.',
     sections: [
-      {label: 'Điều hành', items: [item('dashboard', 'Tổng quan phòng khám'), item('appointments', 'Lịch hẹn & khám'), item('owners', 'Quản lý chủ nuôi'), item('pets', 'Quản lý thú cưng')]},
+      {label: 'Điều hành', items: [item('dashboard', 'Tổng quan phòng khám'), item('appointments', 'Lịch hẹn & khám'), item('vet-shifts', 'Lịch trực bác sĩ'), item('owners', 'Quản lý chủ nuôi'), item('pets', 'Quản lý thú cưng')]},
       {label: 'Chuyên môn & danh mục', items: [item('vets', 'Quản lý bác sĩ'), item('vaccinations', 'Tiêm chủng'), item('vaccine-types', 'Danh mục vaccine'), item('medicines', 'Thuốc & tồn kho'), item('knowledge', 'Quản lý kiến thức'), item('assistant', 'Trợ lý bệnh án')]},
       {label: 'Tài chính & hệ thống', items: [item('services', 'Bảng giá dịch vụ'), item('invoices', 'Hóa đơn & thanh toán'), item('users', 'Tài khoản & vai trò'), item('audit', 'Nhật ký thao tác')]},
       {label: 'Tiện ích', items: [item('search', 'Tìm kiếm'), item('notifications', 'Thông báo'), item('support', 'Quản lý hỗ trợ')]},
@@ -47,7 +47,7 @@ export const roleProfiles: Record<Role, {label: string; title: string; descripti
     label: 'Bác sĩ thú y', title: 'Không gian bác sĩ',
     description: 'Theo dõi lịch khám, ghi bệnh án, kê đơn, tiêm chủng và chăm sóc bệnh nhân.',
     sections: [
-      {label: 'Khám & điều trị', items: [item('dashboard', 'Bàn làm việc bác sĩ'), item('appointments', 'Lịch khám'), item('pets', 'Hồ sơ bệnh nhân'), item('owners', 'Tra cứu chủ nuôi'), item('vaccinations', 'Tiêm chủng')]},
+      {label: 'Khám & điều trị', items: [item('dashboard', 'Bàn làm việc bác sĩ'), item('appointments', 'Lịch khám'), item('vet-shifts', 'Lịch trực bác sĩ'), item('pets', 'Hồ sơ bệnh nhân'), item('owners', 'Tra cứu chủ nuôi'), item('vaccinations', 'Tiêm chủng')]},
       {label: 'Tra cứu chuyên môn', items: [item('medicines', 'Tra cứu thuốc'), item('vaccine-types', 'Tra cứu vaccine'), item('knowledge', 'Kho kiến thức'), item('assistant', 'Trợ lý bệnh án')]},
       {label: 'Tiện ích', items: [item('search', 'Tìm bệnh nhân'), item('notifications', 'Nhắc việc chuyên môn'), item('support', 'Hỗ trợ của tôi')]},
     ],
@@ -57,7 +57,7 @@ export const roleProfiles: Record<Role, {label: string; title: string; descripti
     label: 'Thu ngân / tiếp nhận', title: 'Không gian thu ngân',
     description: 'Tiếp đón chủ nuôi, quản lý lịch hẹn, tiếp nhận thú cưng và ghi nhận thanh toán.',
     sections: [
-      {label: 'Tiếp nhận & thanh toán', items: [item('dashboard', 'Bàn làm việc thu ngân'), item('appointments', 'Lịch hẹn & tiếp nhận'), item('owners', 'Chủ nuôi'), item('pets', 'Thú cưng'), item('invoices', 'Hóa đơn & thu tiền'), item('services', 'Bảng giá dịch vụ')]},
+      {label: 'Tiếp nhận & thanh toán', items: [item('dashboard', 'Bàn làm việc thu ngân'), item('appointments', 'Lịch hẹn & tiếp nhận'), item('vet-shifts', 'Lịch trực bác sĩ'), item('owners', 'Chủ nuôi'), item('pets', 'Thú cưng'), item('invoices', 'Hóa đơn & thu tiền'), item('services', 'Bảng giá dịch vụ')]},
       {label: 'Tiện ích', items: [item('search', 'Tìm hồ sơ'), item('notifications', 'Nhắc lịch hẹn'), item('support', 'Hỗ trợ của tôi')]},
     ],
     shortcuts: [item('appointments', 'Đặt lịch / tiếp nhận'), item('invoices', 'Lập hóa đơn / thu tiền'), {...item('owners', 'Thêm chủ nuôi'), to: '/owners/new'}, {...item('pets', 'Thêm thú cưng'), to: '/pets/new'}],

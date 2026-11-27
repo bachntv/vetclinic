@@ -5,7 +5,7 @@ $backupDirectory = Join-Path $projectPath 'backups'
 $backupName = 'vetclinic-before-upgrade-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.dump'
 $containerBackup = '/tmp/' + $backupName
 $localBackup = Join-Path $backupDirectory $backupName
-$migrations = @('002_staff_workspace.sql', '003_report_alignment.sql', '004_prescription_audit.sql', '005_invoice_paid_at.sql')
+$migrations = @('002_staff_workspace.sql', '003_report_alignment.sql', '004_prescription_audit.sql', '005_invoice_paid_at.sql', '006_vet_shifts.sql')
 
 function Assert-DockerSuccess([string]$step) {
     if ($LASTEXITCODE -ne 0) { throw "Docker failed: $step. Migration has not completed. Keep the backup and review the error." }

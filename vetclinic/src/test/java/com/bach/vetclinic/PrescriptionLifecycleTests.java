@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
 class PrescriptionLifecycleTests {
  @Autowired InvoiceService invoices;
+ @Autowired VetShiftService shifts;
  @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
  @jakarta.persistence.PersistenceContext jakarta.persistence.EntityManager entityManager;
  @Autowired MockMvc mvc;@Autowired UserService users;@Autowired OwnerService owners;@Autowired PetService pets;@Autowired VetService vets;@Autowired VisitService visits;@Autowired MedicineService medicines;@Autowired JdbcTemplate db;
@@ -28,7 +29,9 @@ class PrescriptionLifecycleTests {
  @BeforeEach void fixture()throws Exception{
   admin=login(UserRole.ADMIN);vet=login(UserRole.VET);reception=login(UserRole.RECEPTIONIST);
   var o=owners.create("Lifecycle","Test",null,null,null);var p=pets.create(o.getId(),"Lifecycle pet","Cat",null,null,null,null,null,null,null);var v=vets.create("Lifecycle vet",null,null,null);
-  visit=visits.create(p.getId(),v.getId(),LocalDateTime.now().plusDays(3),null).getId();visits.changeStatus(visit,VisitStatus.CHECKED_IN);visits.changeStatus(visit,VisitStatus.IN_EXAM);visits.updateMedicalRecord(visit,"Test diagnosis",null,null);
+  var appointment = LocalDateTime.now().plusDays(3).toLocalDate().atTime(9, 0);
+  shifts.create(v.getId(), appointment.toLocalDate(), java.time.LocalTime.of(8, 0), java.time.LocalTime.NOON);
+  visit=visits.create(p.getId(),v.getId(),appointment,null).getId();visits.changeStatus(visit,VisitStatus.CHECKED_IN);visits.changeStatus(visit,VisitStatus.IN_EXAM);visits.updateMedicalRecord(visit,"Test diagnosis",null,null);
   medicine=medicines.create("Lifecycle medicine",null,"Tablet","tablet",new BigDecimal("10"),BigDecimal.ZERO,BigDecimal.ONE).getId();
   var response=mvc.perform(post("/api/prescriptions").header("Authorization","Bearer "+vet).contentType("application/json").content(json.writeValueAsString(Map.of("visitId",visit,"items",lines(2))))).andExpect(status().isCreated()).andReturn().getResponse();rx=json.readTree(response.getContentAsString()).get("id").asLong();
  }

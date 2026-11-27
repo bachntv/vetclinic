@@ -9,12 +9,22 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 public interface VisitRepository extends JpaRepository<Visit, Long> {
     boolean existsByVetIdAndIdNotAndStatusNotAndScheduledAtGreaterThanAndScheduledAtLessThan(
             Long vetId, Long id, VisitStatus status, java.time.LocalDateTime from, java.time.LocalDateTime to);
+    List<Visit> findByVetIdAndStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThan(
+            Long vetId, VisitStatus status, LocalDateTime start, LocalDateTime end);
+
+    List<Visit> findByStatusAndScheduledAtGreaterThanEqualAndScheduledAtLessThan(
+            VisitStatus status, LocalDateTime start, LocalDateTime end);
+
+    List<Visit> findByVetIdAndStatusAndScheduledAtGreaterThanEqual(
+            Long vetId, VisitStatus status, LocalDateTime start);
+
     @EntityGraph(attributePaths = {"pet", "pet.owner", "vet"})
     List<Visit> findAllByOrderByScheduledAtAsc();
 

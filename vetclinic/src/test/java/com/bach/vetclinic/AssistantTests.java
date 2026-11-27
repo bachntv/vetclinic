@@ -27,6 +27,7 @@ class AssistantTests {
     @Autowired PetService pets;
     @Autowired VetService vets;
     @Autowired VisitService visits;
+    @Autowired VetShiftService shifts;
     @Autowired KnowledgeDocumentRepository knowledge;
     @MockitoBean LocalAiGateway ai;
     final JsonMapper json=JsonMapper.builder().build();
@@ -37,10 +38,14 @@ class AssistantTests {
         pet=pets.create(owner.getId(),"Milo","Cat",null,null,null,null,null,null,null).getId();
         other=pets.create(owner.getId(),"Other","Dog",null,null,null,null,null,null,null).getId();
         var doctor=vets.create("Test vet",null,null,null);
-        var v=visits.create(pet,doctor.getId(),LocalDateTime.now().plusDays(1),null);
+        var appointment = LocalDateTime.now().plusDays(1).toLocalDate().atTime(9, 0);
+        shifts.create(doctor.getId(), appointment.toLocalDate(), java.time.LocalTime.of(8, 0), java.time.LocalTime.NOON);
+        var v=visits.create(pet,doctor.getId(),appointment,null);
         visits.changeStatus(v.getId(),VisitStatus.CHECKED_IN);visits.changeStatus(v.getId(),VisitStatus.IN_EXAM);
         visits.updateMedicalRecord(v.getId(),"viêm da", "theo dõi",null,"ngứa");
-        var secret=visits.create(other,doctor.getId(),LocalDateTime.now().plusDays(2),null);
+        var nextAppointment = LocalDateTime.now().plusDays(2).toLocalDate().atTime(9, 0);
+        shifts.create(doctor.getId(), nextAppointment.toLocalDate(), java.time.LocalTime.of(8, 0), java.time.LocalTime.NOON);
+        var secret=visits.create(other,doctor.getId(),nextAppointment,null);
         visits.changeStatus(secret.getId(),VisitStatus.CHECKED_IN);visits.changeStatus(secret.getId(),VisitStatus.IN_EXAM);
         visits.updateMedicalRecord(secret.getId(),"SECRET_OTHER_PATIENT",null,null,null);
     }
